@@ -31,7 +31,7 @@ If you build something like this for your own household, this is the one idea we
 3. **Declared vs. inferred.** Metadata read from filenames/frontmatter/hashtags is *declared* — copied faithfully, never edited. Anything the system derives is *inferred* — revisable, confidence-scored, always distinguishable.
 4. **Everything in the DB is rebuildable from the vault.**
 5. **Boring on purpose.** Single-file SQLite. No frameworks, no docker, no service to babysit. Openable in twenty years.
-6. **Control surfaces first; automation earned.** v1 ran nothing unattended — indexing happened when invoked. After months of lived use, one nightly incremental index now runs under the OS scheduler, with the manual button retained. That automation was *earned*, and it's safe to grant precisely because of principle 4: the index is derived data, so the worst an unattended run can do is rebuildable. Nothing unattended touches identity, and the future "dream-cycle" still runs only when *asked*, showing its work.
+6. **Control surfaces over automation — with one boring exception.** Indexing is invocable by hand, and a nightly incremental pass has also run under the OS scheduler since the first week, as a safety net (rewritten in October to run the dedupe first). That one unattended job is safe to grant precisely because of principle 4: the index is derived data, so the worst it can do is rebuildable. Nothing unattended touches identity, and the future "dream-cycle" still runs only when *asked*, showing its work.
 
 ## Exposure posture
 
@@ -39,7 +39,7 @@ This section exists because the house law says every surface answers three quest
 
 - **The MCP lane: nothing is reachable.** Stdio — a pipe between two local processes. No network listener exists. The only network-shaped call anywhere is the embedding request, which goes to a **loopback** address (local model server) and is asserted to be loopback before it fires; the code refuses to run otherwise. The database is opened **read-only** by the server.
 - **The household web lane (added after v1):** a small HTTP page so the humans of the house can search the archive from a browser. It **binds to 127.0.0.1 only, asserted at startup** — it refuses to start bound to anything else — and is read-only toward the vault. If that assert somehow failed, the worst case would be archive *search* exposed to the local network — which is why the assert exists, and why this lane still adds no public surface.
-- **The nightly indexer (added after v1):** not network-shaped at all; it writes only the derived database.
+- **The nightly indexer:** not network-shaped at all; it writes only the derived database.
 
 A public-facing surface remains **permanently out of scope**. The system adds zero public exposure over the vault's existing existence on disk.
 
@@ -146,9 +146,12 @@ Real numbers, to set expectations if you attempt this:
 
 ## Changelog
 
-- **v2.0 — December 18, 2026 (public edition).** Renamed *House of Alder Memory* and published. Refreshed numbers to the lived-in corpus (~6,000 files / ~408K chunks / 2.3 GB). Exposure section rewritten for the two lanes added since v1 (nightly indexer; loopback-only household web page), each answering the house's three exposure questions. Principle 6 updated honestly: automation earned, not assumed. Traps 8–10 added (mirror copies, ghost rows, silence ≠ hang).
-- **v1.1 — October 2026.** The Nexus dedupe: mirror-tree exclusion list, twin-retirement pass, ghost prune; DB 3.6 → 2.2 GB; nightly scheduled index with the dedupe running first. Household web page added, loopback-bound.
-- **v1.0 — July 2–3, 2026.** Built in two evenings: schema, chunker, indexer, the five MCP tools, the looseness dial. First full index ~376K chunks. Spec shared privately with a fellow builder that week.
+*(Dates verified against the household's own records and the files' birth timestamps — not memory.)*
+
+- **v2.0 — December 18, 2026 (public edition).** Renamed *House of Alder Memory* and published. Refreshed numbers to the lived-in corpus (~6,000 files / ~408K chunks / 2.3 GB). Exposure section rewritten to cover all three lanes, each answering the house's three exposure questions. Traps 8–10 added (mirror copies, ghost rows, silence ≠ hang).
+- **v1.2 — October 8–10, 2026.** The mirror dedupe: exclusion list for mirror trees, twin-retirement pass (~1,700 duplicate documents), ghost prune (~2,900 dead entries); DB 3.6 → 2.2 GB; the nightly job rewritten to run the dedupe first.
+- **v1.1 — August 26, 2026.** The household web page: loopback-only HTTP lane so the humans of the house can search from a browser, with an annotation layer kept outside the index (the index stays rebuildable).
+- **v1.0 — July 2–3, 2026.** Built in two evenings: schema, chunker, indexer, the five MCP tools, the looseness dial, and the nightly incremental reindex under the OS scheduler. First full index ~376K chunks. Spec shared privately with a fellow builder the same week.
 
 ---
 
